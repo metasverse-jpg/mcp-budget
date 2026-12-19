@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mcp-budget — MCP tool context tax inspector</title>
+<meta name="description" content="See how many tokens your MCP tool definitions cost, per server and per tool. Runs entirely in your browser; nothing is uploaded.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f14'/%3E%3Crect x='6' y='18' width='5' height='8' fill='%235eead4'/%3E%3Crect x='13.5' y='12' width='5' height='14' fill='%235eead4'/%3E%3Crect x='21' y='6' width='5' height='20' fill='%23f59e0b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="name">mcp-budget</span>
+    <span class="tag">context tax inspector</span>
+  </div>
+  <div class="top-right">
+    <span class="privacy" title="All parsing and tokenizing happens in this tab. After loading, the only request is fetching the bundled sample from this same site.">
+      <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Zm-1 14-4-4 1.4-1.4L11 13.2l4.6-4.6L17 10l-6 6Z"/></svg>
+      100% local · nothing uploaded
+    </span>
+    <a class="gh" href="https://github.com/metasverse-jpg/mcp-budget" rel="noopener">GitHub ↗</a>
+  </div>
+</header>
+
+<main>
+  <section class="intro">
+    <h1>How much of your context window do MCP tools eat<br><span>before you type anything?</span></h1>
+    <p>Paste an MCP config or an exported <code>tools/list</code> JSON. Get the token cost of every server and every tool definition, then trim to a budget.</p>
+  </section>
+
+  <section class="grid">
+    <div class="panel input-panel">
+      <div class="panel-head">
+        <h2>Input</h2>
+        <div class="controls">
+          <label class="enc">Tokenizer
+<span class="enc-fixed" title="The CLI also supports o200k_base via --encoding">cl100k_base</span>
+          </label>
+        </div>
+      </div>
+      <textarea id="input" spellcheck="false" placeholder='Paste JSON here, e.g.
+{
+  "mcpServers": {
+    "github": { "tools": [ { "name": "...", "description": "...", "inputSchema": { } } ] }
+  }
+}
+
+or a tools/list result: [ { "name": "...", "description": "...", "inputSchema": { } } ]'></textarea>
+      <div class="actions">
+        <button id="sample" class="btn primary">Load realistic 5-server sample</button>
+        <label class="btn file">Open .json file<input id="file" type="file" accept=".json,.jsonc,application/json" hidden></label>
+        <button id="clear" class="btn ghost">Clear</button>
+      </div>
+      <p id="status" class="status" role="status"></p>
+      <details class="help">
+        <summary>Which files work?</summary>
+        <ul>
+          <li><b>Exported tool lists</b> — a server's <code>tools/list</code> output: an array, <code>{"tools": [...]}</code>, or a JSON-RPC response. This is what carries the schemas.</li>
+          <li><b>Configs with inline tools</b> — <code>{"mcpServers": {"name": {"tools": [...]}}}</code>.</li>
+          <li><b>Plain client configs</b> — Claude Desktop, Cursor <code>~/.cursor/mcp.json</code>, VS Code <code>.vscode/mcp.json</code>, Windsurf. These usually only say how to launch servers, so they are listed as "launch-only" with no token count.</li>
+          <li>Comments and trailing commas (JSONC) are accepted.</li>
+        </ul>
+        <p>CLI equivalent: <code>npx -p @jieshorts/mcp-budget mcp-budget demo</code></p>
+      </details>
+    </div>
+
+    <div class="panel results" id="results" hidden>
+      <div class="kpis">
+        <div class="kpi big"><div class="k-label">Total token tax</div><div class="k-value" id="k-total">0</div><div class="k-sub" id="k-sub"></div></div>
+        <div class="kpi"><div class="k-label">of 128k window</div><div class="k-value" id="k-128">0%</div><div class="meter"><span id="m-128"></span></div></div>
+        <div class="kpi"><div class="k-label">of 200k window</div><div class="k-value" id="k-200">0%</div><div class="meter"><span id="m-200"></span></div></div>
+      </div>
+
+      <div class="block">
+        <h3>Per server</h3>
+        <div id="bars" class="bars"></div>
+      </div>
+
+      <div class="block trim">
+        <div class="trim-head">
+          <h3>Trim to a budget</h3>
+          <div class="budget-readout"><span id="budget-val">0</span> <small>tokens</small></div>
+        </div>
+        <input type="range" id="budget" min="0" max="1000" step="10" value="1000" aria-label="Token budget">
+        <div class="trim-stats">
+          <span>Keeps <b id="t-keep">0</b> of <b id="t-all">0</b> tools</span>
+          <span>→ <b id="t-after">0</b> tokens (<span id="t-pct"></span> of 128k)</span>
+        </div>
+        <div id="t-disable" class="chips"></div>
+        <p class="hint">Strategy: keep as many tools as fit, cheapest first (same as <code>mcp-budget trim</code> default). Disable the listed tools in your client's per-server tool settings.</p>
+      </div>
+
+      <div class="block">
+        <h3>Heaviest tools</h3>
+        <div class="table-wrap">
+          <table id="heavy">
+            <thead><tr><th>#</th><th>Server</th><th>Tool</th><th class="num">Tokens</th><th class="num">Desc</th><th class="num">Schema</th><th class="num">% of total</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="block" id="warn-block">
+        <h3>Warnings</h3>
+        <ul id="warnings" class="warnings"></ul>
+      </div>
+
+      <div class="block share">
+        <button id="copy" class="btn primary">Copy Markdown summary</button>
+        <span id="copy-status" class="status"></span>
+        <pre id="md" class="md" aria-label="Markdown summary"></pre>
+      </div>
+
+      <p class="method" id="method"></p>
+    </div>
+
+    <div class="panel empty" id="empty">
+      <div class="empty-inner">
+        <div class="empty-bars" aria-hidden="true"><i style="height:80%"></i><i style="height:52%"></i><i style="height:34%"></i><i style="height:22%"></i><i style="height:10%"></i></div>
+        <p>Results appear here. No config handy? Load the sample.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>mcp-budget · MIT · by JieShorts</span>
+  <span>Counts use js-tiktoken BPE encodings as a reproducible proxy; other models tokenize differently.</span>
+</footer>
+
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

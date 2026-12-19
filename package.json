@@ -1,0 +1,58 @@
+{
+  "name": "@jieshorts/mcp-budget",
+  "version": "0.1.0",
+  "description": "See how many tokens your MCP tool definitions cost. Local CLI that audits MCP configs and exported tool schemas, and suggests trims to fit a budget. 100% offline.",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "tokens",
+    "context-window",
+    "cli",
+    "cursor",
+    "claude-desktop",
+    "vscode",
+    "windsurf"
+  ],
+  "license": "MIT",
+  "author": "JieShorts",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/metasverse-jpg/mcp-budget.git"
+  },
+  "homepage": "https://github.com/metasverse-jpg/mcp-budget#readme",
+  "bugs": {
+    "url": "https://github.com/metasverse-jpg/mcp-budget/issues"
+  },
+  "type": "module",
+  "bin": {
+    "mcp-budget": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "fixtures",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.3"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/build-web.mjs",
+    "build:cli": "tsc -p tsconfig.json",
+    "build:web": "node scripts/build-web.mjs",
+    "test": "npm run build:cli && tsc -p tsconfig.test.json && node --test dist-test/*.test.js",
+    "demo": "node dist/cli.js demo",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "js-tiktoken": "1.0.21"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.3"
+  }
+}

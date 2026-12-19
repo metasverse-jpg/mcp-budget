@@ -1,0 +1,1755 @@
+{
+  "_comment": "BUNDLED SAMPLE FIXTURE. Tool names, descriptions and schemas are illustrative examples written for the mcp-budget demo. They mimic the shape of real MCP tool listings but were not exported from any live server. Commands point at example placeholders.",
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "/home/user/projects"
+      ],
+      "tools": [
+        {
+          "name": "read_file",
+          "description": "Read the complete contents of a file as text. Handles UTF-8 encoding.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "Path of the file to read"
+              }
+            },
+            "required": [
+              "path"
+            ]
+          }
+        },
+        {
+          "name": "read_multiple_files",
+          "description": "Read the contents of several files at once. Failed reads do not stop the other reads; each failure is reported inline.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "paths": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "List of file paths to read"
+              }
+            },
+            "required": [
+              "paths"
+            ]
+          }
+        },
+        {
+          "name": "write_file",
+          "description": "Create a new file or overwrite an existing file with new content.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "Where to write"
+              },
+              "content": {
+                "type": "string",
+                "description": "Content to write"
+              }
+            },
+            "required": [
+              "path",
+              "content"
+            ]
+          }
+        },
+        {
+          "name": "edit_file",
+          "description": "Apply a list of text edits to a file by exact string match, with optional dry-run preview that shows a diff before writing.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "edits": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "oldText": {
+                      "type": "string",
+                      "description": "Text to find"
+                    },
+                    "newText": {
+                      "type": "string",
+                      "description": "Replacement text"
+                    }
+                  },
+                  "required": [
+                    "oldText",
+                    "newText"
+                  ]
+                }
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false,
+                "description": "Preview changes without writing"
+              }
+            },
+            "required": [
+              "path",
+              "edits"
+            ]
+          }
+        },
+        {
+          "name": "create_directory",
+          "description": "Create a directory, including parent directories if needed.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "path"
+            ]
+          }
+        },
+        {
+          "name": "list_directory",
+          "description": "List files and directories at a path, marking each entry as [FILE] or [DIR].",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "path"
+            ]
+          }
+        },
+        {
+          "name": "directory_tree",
+          "description": "Return a recursive JSON tree of a directory's contents.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "excludePatterns": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "path"
+            ]
+          }
+        },
+        {
+          "name": "move_file",
+          "description": "Move or rename a file or directory.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string"
+              },
+              "destination": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "source",
+              "destination"
+            ]
+          }
+        },
+        {
+          "name": "search_files",
+          "description": "Recursively search for files and directories whose names match a glob-like pattern, case-insensitively.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "pattern": {
+                "type": "string"
+              },
+              "excludePatterns": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "path",
+              "pattern"
+            ]
+          }
+        },
+        {
+          "name": "get_file_info",
+          "description": "Return metadata about a file or directory: size, timestamps, type and permissions.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "path"
+            ]
+          }
+        },
+        {
+          "name": "list_allowed_directories",
+          "description": "List the directories this server is allowed to access.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {}
+          }
+        }
+      ]
+    },
+    "github": {
+      "command": "docker",
+      "args": [
+        "run",
+        "-i",
+        "--rm",
+        "-e",
+        "GITHUB_PERSONAL_ACCESS_TOKEN",
+        "ghcr.io/example/github-mcp-server"
+      ],
+      "tools": [
+        {
+          "name": "create_or_update_file",
+          "description": "Create or update a single file in a GitHub repository. Provide the new content and, when updating, the SHA of the file being replaced.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "owner": {
+                "type": "string",
+                "description": "Repository owner (user or org)"
+              },
+              "repo": {
+                "type": "string",
+                "description": "Repository name"
+              },
+              "path": {
+                "type": "string",
+                "description": "Path of the file in the repository"
+              },
+              "content": {
+                "type": "string",
+                "description": "New file content"
+              },
+              "message": {
+                "type": "string",
+                "description": "Commit message"
+              },
+              "branch": {
+                "type": "string",
+                "description": "Branch to commit to"
+              },
+              "sha": {
+                "type": "string",
+                "description": "SHA of the file being replaced (required for updates)"
+              }
+            },
+            "required": [
+              "owner",
+              "repo",
+              "path",
+              "content",
+              "message",
+              "branch"
+            ]
+          }
+        },
+        {
+          "name": "search_repositories",
+          "description": "Search GitHub repositories using the repository search syntax (for example 'language:typescript stars:>100').",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "page": {
+                "type": "number",
+                "description": "Page number (1-based)"
+              },
+              "perPage": {
+                "type": "number",
+                "description": "Results per page, max 100"
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        },
+        {
+          "name": "create_repository",
+          "description": "Create a new GitHub repository in the authenticated user's account or in an organization.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "private": {
+                "type": "boolean"
+              },
+              "autoInit": {
+                "type": "boolean",
+                "description": "Initialize with a README"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          }
+        },
+        {
+          "name": "get_file_contents",
+          "description": "Get the contents of a file or directory in a repository at a given branch, tag or commit.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "owner": {
+                "type": "string"
+              },
+              "repo": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "ref": {
+                "type": "string",
+                "description": "Branch, tag or commit SHA"
+              }
+            },
+            "required": [
+              "owner",
+              "repo",
+              "path"
+            ]
+          }
+        },
+        {
+          "name": "push_files",
+          "description": "Push several files to a repository in a single commit.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "owner": {
+                "type": "string"
+              },
+              "repo": {
+                "type": "string"
+              },
+              "branch": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "files": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string"
+                    },
+                    "content": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "content"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "owner",
+              "repo",
+              "branch",
+              "message",
+              "files"
+            ]
+          }
+        },
+        {
+          "name": "create_issue",
+          "description": "Create a new issue in a repository, optionally with labels, assignees and a milestone.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "owner": {
+                "type": "string"
+              },
+              "repo": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "assignees": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "milestone": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "owner",
+              "repo",
+              "title"
+            ]
+          }
+        },
+        {
+          "name": "create_pull_request",
+          "description": "Create a pull request from a head branch into a base branch.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "owner": {
+                "type": "string"
+              },
+              "repo": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              },
+              "head": {
+                "type": "string"
+              },
+              "base": {
+                "type": "string"
+              },
+              "draft": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "owner",
+              "repo",
+              "title",
+              "head",
+              "base"
+            ]
+          }
+        },
+        {
+          "name": "fork_repository",
+          "description": "Fork a repository to the authenticated user's account or to an organization.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "owner": {
+                "type": "string"
+              },
+              "repo": {
+                "type": "string"
+              },
+              "organization": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "owner",
+              "repo"
+            ]
+          }
+        },
+        {
+          "name": "create_branch",
+          "description": "Create a new branch from an existing branch.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "owner": {
+                "type": "string"
+              },
+              "repo": {
+                "type": "string"
+              },
+              "branch": {
+                "type": "string"
+              },
+              "from_branch": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "owner",
+              "repo",
+              "branch"
+            ]
+          }
+        },
+        {
+          "name": "list_commits",
+          "description": "List commits in a repository, optionally filtered by branch, author, path or date range.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "owner": {
+                "type": "string"
+              },
+              "repo": {
+                "type": "string"
+              },
+              "sha": {
+                "type": "string"
+              },
+              "author": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "since": {
+                "type": "string",
+                "description": "ISO 8601 timestamp"
+              },
+              "until": {
+                "type": "string",
+                "description": "ISO 8601 timestamp"
+              },
+              "page": {
+                "type": "number"
+              },
+              "perPage": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "owner",
+              "repo"
+            ]
+          }
+        },
+        {
+          "name": "list_issues",
+          "description": "List issues in a repository with filters for state, labels, assignee and sort order.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "owner": {
+                "type": "string"
+              },
+              "repo": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "open",
+                  "closed",
+                  "all"
+                ]
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "assignee": {
+                "type": "string"
+              },
+              "sort": {
+                "type": "string",
+                "enum": [
+                  "created",
+                  "updated",
+                  "comments"
+                ]
+              },
+              "direction": {
+                "type": "string",
+                "enum": [
+                  "asc",
+                  "desc"
+                ]
+              },
+              "page": {
+                "type": "number"
+              },
+              "perPage": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "owner",
+              "repo"
+            ]
+          }
+        },
+        {
+          "name": "update_issue",
+          "description": "Update an existing issue: title, body, state, labels, assignees or milestone.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "owner": {
+                "type": "string"
+              },
+              "repo": {
+                "type": "string"
+              },
+              "issue_number": {
+                "type": "number"
+              },
+              "title": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "open",
+                  "closed"
+                ]
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "assignees": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "milestone": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "owner",
+              "repo",
+              "issue_number"
+            ]
+          }
+        },
+        {
+          "name": "add_issue_comment",
+          "description": "Add a comment to an issue or pull request.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "owner": {
+                "type": "string"
+              },
+              "repo": {
+                "type": "string"
+              },
+              "issue_number": {
+                "type": "number"
+              },
+              "body": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "owner",
+              "repo",
+              "issue_number",
+              "body"
+            ]
+          }
+        },
+        {
+          "name": "search_code",
+          "description": "Search code across GitHub repositories using the code search syntax.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "q": {
+                "type": "string"
+              },
+              "order": {
+                "type": "string",
+                "enum": [
+                  "asc",
+                  "desc"
+                ]
+              },
+              "page": {
+                "type": "number"
+              },
+              "per_page": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "q"
+            ]
+          }
+        },
+        {
+          "name": "search_issues",
+          "description": "Search issues across GitHub using the issue search syntax.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "q": {
+                "type": "string"
+              },
+              "sort": {
+                "type": "string"
+              },
+              "order": {
+                "type": "string",
+                "enum": [
+                  "asc",
+                  "desc"
+                ]
+              },
+              "page": {
+                "type": "number"
+              },
+              "per_page": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "q"
+            ]
+          }
+        },
+        {
+          "name": "search_users",
+          "description": "Search GitHub users using the user search syntax.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "q": {
+                "type": "string"
+              },
+              "sort": {
+                "type": "string",
+                "enum": [
+                  "followers",
+                  "repositories",
+                  "joined"
+                ]
+              },
+              "order": {
+                "type": "string",
+                "enum": [
+                  "asc",
+                  "desc"
+                ]
+              },
+              "page": {
+                "type": "number"
+              },
+              "per_page": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "q"
+            ]
+          }
+        },
+        {
+          "name": "get_issue",
+          "description": "Get the details of one issue.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "owner": {
+                "type": "string"
+              },
+              "repo": {
+                "type": "string"
+              },
+              "issue_number": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "owner",
+              "repo",
+              "issue_number"
+            ]
+          }
+        },
+        {
+          "name": "get_pull_request",
+          "description": "Get the details of one pull request.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "owner": {
+                "type": "string"
+              },
+              "repo": {
+                "type": "string"
+              },
+              "pullNumber": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "owner",
+              "repo",
+              "pullNumber"
+            ]
+          }
+        },
+        {
+          "name": "list_pull_requests",
+          "description": "List pull requests in a repository, filtered by state, head, base and sort order.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "owner": {
+                "type": "string"
+              },
+              "repo": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "open",
+                  "closed",
+                  "all"
+                ]
+              },
+              "head": {
+                "type": "string"
+              },
+              "base": {
+                "type": "string"
+              },
+              "sort": {
+                "type": "string",
+                "enum": [
+                  "created",
+                  "updated",
+                  "popularity",
+                  "long-running"
+                ]
+              },
+              "direction": {
+                "type": "string",
+                "enum": [
+                  "asc",
+                  "desc"
+                ]
+              },
+              "page": {
+                "type": "number"
+              },
+              "perPage": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "owner",
+              "repo"
+            ]
+          }
+        },
+        {
+          "name": "create_pull_request_review",
+          "description": "Submit a review on a pull request (approve, request changes or comment), optionally with inline comments on specific files and lines.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "owner": {
+                "type": "string"
+              },
+              "repo": {
+                "type": "string"
+              },
+              "pullNumber": {
+                "type": "number"
+              },
+              "commitId": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              },
+              "event": {
+                "type": "string",
+                "enum": [
+                  "APPROVE",
+                  "REQUEST_CHANGES",
+                  "COMMENT"
+                ]
+              },
+              "comments": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string"
+                    },
+                    "position": {
+                      "type": "number"
+                    },
+                    "body": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "body"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "owner",
+              "repo",
+              "pullNumber",
+              "event"
+            ]
+          }
+        },
+        {
+          "name": "merge_pull_request",
+          "description": "Merge a pull request using the chosen merge method.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "owner": {
+                "type": "string"
+              },
+              "repo": {
+                "type": "string"
+              },
+              "pullNumber": {
+                "type": "number"
+              },
+              "commit_title": {
+                "type": "string"
+              },
+              "commit_message": {
+                "type": "string"
+              },
+              "merge_method": {
+                "type": "string",
+                "enum": [
+                  "merge",
+                  "squash",
+                  "rebase"
+                ]
+              }
+            },
+            "required": [
+              "owner",
+              "repo",
+              "pullNumber"
+            ]
+          }
+        },
+        {
+          "name": "get_pull_request_files",
+          "description": "List the files changed in a pull request, with patches.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "owner": {
+                "type": "string"
+              },
+              "repo": {
+                "type": "string"
+              },
+              "pullNumber": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "owner",
+              "repo",
+              "pullNumber"
+            ]
+          }
+        },
+        {
+          "name": "get_pull_request_status",
+          "description": "Get the combined status of all status checks on a pull request.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "owner": {
+                "type": "string"
+              },
+              "repo": {
+                "type": "string"
+              },
+              "pullNumber": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "owner",
+              "repo",
+              "pullNumber"
+            ]
+          }
+        },
+        {
+          "name": "update_pull_request_branch",
+          "description": "Update a pull request branch with the latest changes from its base branch.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "owner": {
+                "type": "string"
+              },
+              "repo": {
+                "type": "string"
+              },
+              "pullNumber": {
+                "type": "number"
+              },
+              "expectedHeadSha": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "owner",
+              "repo",
+              "pullNumber"
+            ]
+          }
+        },
+        {
+          "name": "get_pull_request_comments",
+          "description": "Get the review comments on a pull request.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "owner": {
+                "type": "string"
+              },
+              "repo": {
+                "type": "string"
+              },
+              "pullNumber": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "owner",
+              "repo",
+              "pullNumber"
+            ]
+          }
+        },
+        {
+          "name": "get_pull_request_reviews",
+          "description": "Get the reviews submitted on a pull request.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "owner": {
+                "type": "string"
+              },
+              "repo": {
+                "type": "string"
+              },
+              "pullNumber": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "owner",
+              "repo",
+              "pullNumber"
+            ]
+          }
+        }
+      ]
+    },
+    "slack": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@example/slack-mcp-server"
+      ],
+      "tools": [
+        {
+          "name": "slack_list_channels",
+          "description": "List public and private channels in the workspace, with optional pagination cursor.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "limit": {
+                "type": "number",
+                "default": 100
+              },
+              "cursor": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "slack_post_message",
+          "description": "Post a message to a channel.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "channel_id": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "channel_id",
+              "text"
+            ]
+          }
+        },
+        {
+          "name": "slack_reply_to_thread",
+          "description": "Post a reply into an existing thread.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "channel_id": {
+                "type": "string"
+              },
+              "thread_ts": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "channel_id",
+              "thread_ts",
+              "text"
+            ]
+          }
+        },
+        {
+          "name": "slack_add_reaction",
+          "description": "Add an emoji reaction to a message.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "channel_id": {
+                "type": "string"
+              },
+              "timestamp": {
+                "type": "string"
+              },
+              "reaction": {
+                "type": "string",
+                "description": "Emoji name without colons"
+              }
+            },
+            "required": [
+              "channel_id",
+              "timestamp",
+              "reaction"
+            ]
+          }
+        },
+        {
+          "name": "slack_get_channel_history",
+          "description": "Get recent messages from a channel.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "channel_id": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "number",
+                "default": 10
+              }
+            },
+            "required": [
+              "channel_id"
+            ]
+          }
+        },
+        {
+          "name": "slack_get_thread_replies",
+          "description": "Get all replies in a message thread.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "channel_id": {
+                "type": "string"
+              },
+              "thread_ts": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "channel_id",
+              "thread_ts"
+            ]
+          }
+        },
+        {
+          "name": "slack_get_users",
+          "description": "List workspace users with basic profile information and pagination.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "number",
+                "default": 100
+              }
+            }
+          }
+        },
+        {
+          "name": "slack_get_user_profile",
+          "description": "Get detailed profile information for one user.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "user_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "user_id"
+            ]
+          }
+        }
+      ]
+    },
+    "postgres": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@example/postgres-mcp-server",
+        "postgresql://localhost/app"
+      ],
+      "tools": [
+        {
+          "name": "query",
+          "description": "Run a read-only SQL query against the database and return the rows as JSON.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "sql": {
+                "type": "string",
+                "description": "SQL SELECT statement"
+              }
+            },
+            "required": [
+              "sql"
+            ]
+          }
+        },
+        {
+          "name": "list_tables",
+          "description": "List tables in a schema with their approximate row counts.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "schema": {
+                "type": "string",
+                "default": "public"
+              }
+            }
+          }
+        },
+        {
+          "name": "describe_table",
+          "description": "Describe a table's columns, types, nullability, defaults and indexes.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "table": {
+                "type": "string"
+              },
+              "schema": {
+                "type": "string",
+                "default": "public"
+              }
+            },
+            "required": [
+              "table"
+            ]
+          }
+        }
+      ]
+    },
+    "browser": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@example/browser-mcp-server"
+      ],
+      "tools": [
+        {
+          "name": "browser_navigate",
+          "description": "Open a URL in the browser.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "url"
+            ]
+          }
+        },
+        {
+          "name": "browser_snapshot",
+          "description": "Capture an accessibility snapshot of the current page. Prefer this over screenshots for choosing elements to act on.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {}
+          }
+        },
+        {
+          "name": "browser_click",
+          "description": "Click an element on the page.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "element": {
+                "type": "string",
+                "description": "Human-readable description of the element"
+              },
+              "ref": {
+                "type": "string",
+                "description": "Exact element reference from the page snapshot"
+              },
+              "button": {
+                "type": "string",
+                "enum": [
+                  "left",
+                  "right",
+                  "middle"
+                ]
+              },
+              "doubleClick": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "element",
+              "ref"
+            ]
+          }
+        },
+        {
+          "name": "browser_type",
+          "description": "Type text into an editable element.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "element": {
+                "type": "string"
+              },
+              "ref": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "submit": {
+                "type": "boolean",
+                "description": "Press Enter after typing"
+              },
+              "slowly": {
+                "type": "boolean",
+                "description": "Type one character at a time"
+              }
+            },
+            "required": [
+              "element",
+              "ref",
+              "text"
+            ]
+          }
+        },
+        {
+          "name": "browser_select_option",
+          "description": "Select one or more options in a dropdown.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "element": {
+                "type": "string"
+              },
+              "ref": {
+                "type": "string"
+              },
+              "values": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "element",
+              "ref",
+              "values"
+            ]
+          }
+        },
+        {
+          "name": "browser_hover",
+          "description": "Hover over an element.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "element": {
+                "type": "string"
+              },
+              "ref": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "element",
+              "ref"
+            ]
+          }
+        },
+        {
+          "name": "browser_press_key",
+          "description": "Press a key or key combination, for example 'ArrowLeft' or 'Control+A'.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key"
+            ]
+          }
+        },
+        {
+          "name": "browser_take_screenshot",
+          "description": "Take a screenshot of the current page or of one element.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "filename": {
+                "type": "string"
+              },
+              "element": {
+                "type": "string"
+              },
+              "ref": {
+                "type": "string"
+              },
+              "fullPage": {
+                "type": "boolean"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "png",
+                  "jpeg"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "name": "browser_fill_form",
+          "description": "Fill several form fields at once.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "fields": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "description": "Human-readable field name"
+                    },
+                    "ref": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "textbox",
+                        "checkbox",
+                        "radio",
+                        "combobox",
+                        "slider"
+                      ]
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "ref",
+                    "type",
+                    "value"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "fields"
+            ]
+          }
+        },
+        {
+          "name": "browser_wait_for",
+          "description": "Wait for text to appear or disappear, or wait a fixed number of seconds.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "textGone": {
+                "type": "string"
+              },
+              "time": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        {
+          "name": "browser_evaluate",
+          "description": "Evaluate a JavaScript expression in the page, optionally on one element.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "function": {
+                "type": "string",
+                "description": "JavaScript function to evaluate, as a string"
+              },
+              "element": {
+                "type": "string"
+              },
+              "ref": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "function"
+            ]
+          }
+        },
+        {
+          "name": "browser_console_messages",
+          "description": "Return all console messages recorded since the page loaded, including errors and warnings.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "onlyErrors": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        {
+          "name": "browser_network_requests",
+          "description": "Return all network requests made since the page loaded, with method, URL and status code.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {}
+          }
+        },
+        {
+          "name": "browser_handle_dialog",
+          "description": "Accept or dismiss the currently open dialog.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "accept": {
+                "type": "boolean"
+              },
+              "promptText": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "accept"
+            ]
+          }
+        },
+        {
+          "name": "browser_drag",
+          "description": "Drag one element onto another.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "startElement": {
+                "type": "string"
+              },
+              "startRef": {
+                "type": "string"
+              },
+              "endElement": {
+                "type": "string"
+              },
+              "endRef": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "startElement",
+              "startRef",
+              "endElement",
+              "endRef"
+            ]
+          }
+        },
+        {
+          "name": "browser_file_upload",
+          "description": "Upload one or more files to a file input.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "paths": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Absolute paths of files to upload"
+              }
+            },
+            "required": [
+              "paths"
+            ]
+          }
+        },
+        {
+          "name": "browser_tabs",
+          "description": "List, create, close or select browser tabs.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "list",
+                  "new",
+                  "close",
+                  "select"
+                ]
+              },
+              "index": {
+                "type": "number"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "action"
+            ]
+          }
+        },
+        {
+          "name": "browser_navigate_back",
+          "description": "Go back to the previous page in history.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {}
+          }
+        },
+        {
+          "name": "browser_resize",
+          "description": "Resize the browser window.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "width": {
+                "type": "number"
+              },
+              "height": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "width",
+              "height"
+            ]
+          }
+        },
+        {
+          "name": "browser_close",
+          "description": "Close the current page.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {}
+          }
+        }
+      ]
+    }
+  }
+}
